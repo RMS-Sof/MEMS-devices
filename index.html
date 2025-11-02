@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEMS Animation</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #0f0f23, #1a1a2e);
+            color: white;
+            font-family: 'Arial', sans-serif;
+            overflow-x: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #00d4ff, #7c3aed);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .mems-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .mems-device {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .device-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: #00d4ff;
+            text-align: center;
+        }
+
+        /* Accelerometer */
+        .accelerometer {
+            height: 200px;
+            position: relative;
+            background: #1a1a2e;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .accel-mass {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5a24);
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: accelerometer-move 3s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .accel-spring {
+            position: absolute;
+            width: 2px;
+            height: 60px;
+            background: #7c3aed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: spring-compress 3s ease-in-out infinite;
+        }
+
+        .accel-frame {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            right: 10px;
+            bottom: 10px;
+            border: 2px solid #00d4ff;
+            border-radius: 5px;
+        }
+
+        /* Gyroscope */
+        .gyroscope {
+            height: 200px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gyro-ring {
+            width: 120px;
+            height: 120px;
+            border: 3px solid #7c3aed;
+            border-radius: 50%;
+            position: relative;
+            animation: gyro-rotate 4s linear infinite;
+        }
+
+        .gyro-inner {
+            width: 80px;
+            height: 80px;
+            border: 2px solid #00d4ff;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            animation: gyro-counter-rotate 4s linear infinite reverse;
+        }
+
+        .gyro-center {
+            width: 20px;
+            height: 20px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        /* Pressure Sensor */
+        .pressure-sensor {
+            height: 200px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .pressure-membrane {
+            width: 150px;
+            height: 100px;
+            background: linear-gradient(180deg, #7c3aed, #3730a3);
+            border-radius: 75px 75px 0 0;
+            position: relative;
+            animation: pressure-deform 2.5s ease-in-out infinite;
+            transform-origin: bottom;
+        }
+
+        .pressure-base {
+            width: 150px;
+            height: 20px;
+            background: #1a1a2e;
+            border: 2px solid #00d4ff;
+        }
+
+        /* Microphone */
+        .microphone {
+            height: 200px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mic-diaphragm {
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, #7c3aed, #3730a3);
+            border-radius: 50%;
+            position: relative;
+            animation: mic-vibrate 1s ease-in-out infinite;
+        }
+
+        .sound-wave {
+            position: absolute;
+            border: 2px solid #00d4ff;
+            border-radius: 50%;
+            animation: sound-propagate 2s ease-out infinite;
+        }
+
+        .sound-wave:nth-child(1) { animation-delay: 0s; }
+        .sound-wave:nth-child(2) { animation-delay: 0.5s; }
+        .sound-wave:nth-child(3) { animation-delay: 1s; }
+
+        /* RF Switch */
+        .rf-switch {
+            height: 200px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .rf-beam {
+            width: 100px;
+            height: 4px;
+            background: #ff6b6b;
+            border-radius: 2px;
+            position: relative;
+            animation: rf-switch-move 2s ease-in-out infinite;
+            transform-origin: left;
+        }
+
+        .rf-contact {
+            width: 12px;
+            height: 12px;
+            background: #00d4ff;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .rf-contact.left { left: -6px; top: -4px; }
+        .rf-contact.right { right: -6px; top: -4px; }
+
+        .rf-terminal {
+            width: 8px;
+            height: 40px;
+            background: #7c3aed;
+            position: absolute;
+            top: 20px;
+        }
+
+        .rf-terminal.left { left: 30px; }
+        .rf-terminal.right { right: 30px; }
+
+        /* Cantilever */
+        .cantilever {
+            height: 200px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cantilever-beam {
+            width: 120px;
+            height: 6px;
+            background: linear-gradient(90deg, #7c3aed, #00d4ff);
+            border-radius: 3px;
+            transform-origin: left;
+            animation: cantilever-bend 2s ease-in-out infinite;
+        }
+
+        .cantilever-base {
+            width: 20px;
+            height: 60px;
+            background: #1a1a2e;
+            border: 2px solid #ff6b6b;
+            position: absolute;
+            left: 20px;
+        }
+
+        .cantilever-tip {
+            width: 8px;
+            height: 8px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            position: absolute;
+            right: 20px;
+            animation: tip-move 2s ease-in-out infinite;
+        }
+
+        /* Animations */
+        @keyframes accelerometer-move {
+            0%, 100% { transform: translate(-50%, -50%); }
+            25% { transform: translate(-30%, -50%); }
+            75% { transform: translate(-70%, -50%); }
+        }
+
+        @keyframes spring-compress {
+            0%, 100% { width: 2px; }
+            25% { width: 4px; }
+            75% { width: 1px; }
+        }
+
+        @keyframes gyro-rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes gyro-counter-rotate {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes pressure-deform {
+            0%, 100% { transform: scaleY(1); }
+            50% { transform: scaleY(0.7); }
+        }
+
+        @keyframes mic-vibrate {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.05); }
+            75% { transform: scale(0.95); }
+        }
+
+        @keyframes sound-propagate {
+            0% {
+                width: 100px;
+                height: 100px;
+                opacity: 1;
+                top: 50px;
+                left: 50px;
+            }
+            100% {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+                top: 0px;
+                left: 0px;
+            }
+        }
+
+        @keyframes rf-switch-move {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(15deg); }
+        }
+
+        @keyframes cantilever-bend {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-10deg); }
+        }
+
+        @keyframes tip-move {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+
+        /* Info section */
+        .info-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            padding: 15px;
+            background: rgba(124, 58, 237, 0.1);
+            border-radius: 10px;
+            border-left: 4px solid #7c3aed;
+        }
+
+        .info-title {
+            color: #00d4ff;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .scales {
+            text-align: center;
+            margin: 20px 0;
+            font-size: 0.9em;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>MEMS Devices</h1>
+        <p class="subtitle">Micro-Electro-Mechanical Systems in Motion</p>
+        
+        <div class="scales">
+            <strong>Scale Reference:</strong> These devices are typically 1-100 micrometers (μm) in size
+            <br>For comparison: Human hair diameter ≈ 75 μm
+        </div>
+
+        <div class="mems-grid">
+            <div class="mems-device">
+                <div class="device-title">Accelerometer</div>
+                <div class="accelerometer">
+                    <div class="accel-frame"></div>
+                    <div class="accel-spring"></div>
+                    <div class="accel-mass"></div>
+                </div>
+            </div>
+
+            <div class="mems-device">
+                <div class="device-title">Gyroscope</div>
+                <div class="gyroscope">
+                    <div class="gyro-ring">
+                        <div class="gyro-inner">
+                            <div class="gyro-center"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mems-device">
+                <div class="device-title">Pressure Sensor</div>
+                <div class="pressure-sensor">
+                    <div class="pressure-membrane"></div>
+                    <div class="pressure-base"></div>
+                </div>
+            </div>
+
+            <div class="mems-device">
+                <div class="device-title">MEMS Microphone</div>
+                <div class="microphone">
+                    <div class="sound-wave"></div>
+                    <div class="sound-wave"></div>
+                    <div class="sound-wave"></div>
+                    <div class="mic-diaphragm"></div>
+                </div>
+            </div>
+
+            <div class="mems-device">
+                <div class="device-title">RF Switch</div>
+                <div class="rf-switch">
+                    <div class="rf-terminal left"></div>
+                    <div class="rf-beam">
+                        <div class="rf-contact left"></div>
+                        <div class="rf-contact right"></div>
+                    </div>
+                    <div class="rf-terminal right"></div>
+                </div>
+            </div>
+
+            <div class="mems-device">
+                <div class="device-title">Cantilever</div>
+                <div class="cantilever">
+                    <div class="cantilever-base"></div>
+                    <div class="cantilever-beam"></div>
+                    <div class="cantilever-tip"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2 style="text-align: center; color: #00d4ff; margin-bottom: 20px;">MEMS Device Functions</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-title">Accelerometer</div>
+                    Measures acceleration forces using a proof mass suspended by springs. Movement causes capacitance changes that are converted to electrical signals.
+                </div>
+                <div class="info-item">
+                    <div class="info-title">Gyroscope</div>
+                    Detects angular velocity using the Coriolis effect. Vibrating masses change direction when rotational motion is applied.
+                </div>
+                <div class="info-item">
+                    <div class="info-title">Pressure Sensor</div>
+                    Measures pressure through membrane deflection. Pressure changes cause the diaphragm to bend, altering electrical properties.
+                </div>
+                <div class="info-item">
+                    <div class="info-title">MEMS Microphone</div>
+                    Converts sound waves to electrical signals. Sound pressure causes the diaphragm to vibrate, changing capacitance.
+                </div>
+                <div class="info-item">
+                    <div class="info-title">RF Switch</div>
+                    Routes radio frequency signals by physically moving conductive elements to make or break electrical connections.
+                </div>
+                <div class="info-item">
+                    <div class="info-title">Cantilever</div>
+                    Ultra-sensitive force detector used in AFM and sensors. Deflection indicates surface topology or molecular interactions.
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
